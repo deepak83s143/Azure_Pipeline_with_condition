@@ -1,0 +1,43 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger:
+- main
+- feature/*
+
+pool:
+  name: mademitech
+
+steps:
+  - task: TerraformTask@5
+    displayName: "Terraform Init"
+    inputs:
+      provider: 'azurerm'
+      command: 'init'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/main'
+      backendServiceArm: 'assignment1'
+      backendAzureRmResourceGroupName: 'mademi-rg'
+      backendAzureRmStorageAccountName: 'mademistg1'
+      backendAzureRmContainerName: 'mdmstatefiles'
+      backendAzureRmKey: 'assignment1.terraform.tfstate'
+  - task: TerraformTask@5
+    displayName: "Terraform Plan"
+    inputs:
+      provider: 'azurerm'
+      command: 'plan'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/main'
+      environmentServiceNameAzureRM: 'assignment1'
+
+  # APPLY task - only for main branch
+  - task: TerraformTask@5
+    displayName: "Terraform Apply"
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    inputs:
+      provider: 'azurerm'
+      command: 'apply'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/main'
+      environmentServiceNameAzureRM: 'assignment1'
+      args: '-auto-approve'
